@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>oximite — Rust Espresso Control</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #c07836;
+      --accent-dim: #7d4f22;
+      --rust: #b7410e;
+      --link: #58a6ff;
+      --code-bg: #1f2428;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #0d1117 0%, #1a0f05 60%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: var(--rust);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25em 0.7em;
+      border-radius: 2em;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero .tagline {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.6em 1.4em;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; text-decoration: none; }
+    .btn-primary   { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-kofi      { background: #ff5e5b; color: #fff; }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+
+    section { padding: 3.5rem 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 1.2rem;
+    }
+    h2 .emoji { margin-right: 0.4em; }
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 1.6rem 0 0.5rem;
+    }
+    p { margin-bottom: 1rem; color: var(--text); }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── MOTIVATION CARDS ── */
+    .motivation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.4rem;
+    }
+    .card .card-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+    .card h3 { margin-top: 0; font-size: 0.95rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .card p  { font-size: 0.9rem; color: var(--muted); margin: 0; }
+
+    /* ── FEATURE LIST ── */
+    .feature-list { list-style: none; padding: 0; }
+    .feature-list li {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.8rem;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li::before { content: "▸"; color: var(--accent); flex-shrink: 0; margin-top: 0.05em; }
+
+    /* ── ARCHITECTURE ── */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-top: 1.2rem;
+    }
+    @media (max-width: 580px) { .arch-grid { grid-template-columns: 1fr; } }
+    .arch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+    .arch-card h3 { margin-top: 0; }
+    .arch-card p  { font-size: 0.9rem; color: var(--muted); margin: 0; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; margin-top: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55em 0.9em; text-align: left; }
+    th { background: var(--surface); color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.06em; }
+    td code { background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 3px; font-size: 0.85em; color: var(--accent); }
+    tr:hover td { background: #1c2128; }
+
+    /* ── CODE ── */
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem 1.3rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    pre code { font-size: 0.88rem; color: #cdd9e5; }
+    p code, li code { background: var(--code-bg); padding: 0.15em 0.45em; border-radius: 4px; font-size: 0.85em; }
+
+    /* ── DISCLAIMER ── */
+    .disclaimer-box {
+      background: #1c1007;
+      border: 1px solid var(--accent-dim);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1.2rem 1.4rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 1.2rem;
+    }
+    .disclaimer-box strong { color: var(--accent); }
+
+    /* ── SUPPORT STRIP ── */
+    .support-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    .support-strip p { color: var(--muted); margin-bottom: 1.2rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--link); }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="badge">Open Source · Raspberry Pi Pico W · Rust</div>
+  <h1><span>oxi</span>mite</h1>
+  <p class="tagline">High-performance async Rust firmware that turns your home espresso machine into a precision extraction platform.</p>
+  <div class="hero-links">
+    <a class="btn btn-secondary" href="https://hackaday.io/project/205153-oximite-rust-espresso-control">
+      Hackaday
+    </a>
+    <a class="btn btn-primary" href="https://github.com/pchala/oximite">
+      <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <a class="btn btn-kofi" href="https://ko-fi.com/J5E121FXSB">
+      ☕ Support on Ko-fi
+    </a>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ ABOUT ═════════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <h2><span class="emoji">☕</span>What is oximite?</h2>
+    <p>
+      <strong>oximite</strong> is open-source firmware for the Raspberry Pi Pico W that retrofits standard espresso machines
+      (such as the Gaggia Classic or Rancilio Silvia) with advanced digital controls normally found only in commercial or
+      prosumer equipment — real-time pressure profiling, PID temperature control, volumetric dosing, and a web-based UI
+      hosted directly on the Pico W.
+    </p>
+    <p>
+      The entire stack is written in <strong>Rust</strong> using the <code>embassy-rp</code> async framework, with
+      microsecond-accurate pump phase control offloaded to the RP2040's PIO state machines.
+    </p>
+  </div>
+</section>
+
+<!-- ══ MOTIVATION ════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <h2>Why I build this?</h2>
+    <p>
+      There are already some fantastic open-source espresso mods out there (like the Gaggiuino or GaggiMate),
+      so why start from scratch? Three things: a different design philosophy, a deep dive into embedded Rust,
+      and the pursuit of coffee science.
+    </p>
+    <div class="motivation-grid">
+      <div class="card">
+        <div class="card-icon">🎛️</div>
+        <h3>No Screens, Just Coffee</h3>
+        <p>
+          Most mods rely on touchscreens. My goal is absolute minimalism — Momentary Toggle Switches and LEDs.
+          One switch pull down, and the machine executes your perfect default profile.
+          For the heavy lifting (profiles, live telemetry, PID tuning) the Pico hosts a built-in Web Server you open on any
+          smartphone browser.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🦀</div>
+        <h3>Learning Async Rust</h3>
+        <p>
+          The main driver is educational. Using the <strong>Embassy</strong> async framework on bare metal
+          has been a revelation — a collection of decoupled, asynchronous tasks makes the code clean,
+          easy to modify, and safe. This project is a hands-on deep dive into modern embedded Rust.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h3>Industrial Control &amp; PIO</h3>
+        <p>
+          Microsecond-accurate phase-angle control and flow-meter pulse timing are handled by
+          <strong>custom PIO assembly</strong> running in parallel on the RP2040's Programmable I/O blocks.
+          This keeps the main async OS completely free for logic, math, and the web server.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <h2><span class="emoji">✨</span>Features</h2>
+    <ul class="feature-list">
+      <li><span><strong>PID Temperature Control</strong> — Configurable Kp, Ki, Kd for brew and steam. Controls the boiler via SSR for rock-solid thermal stability.</span></li>
+      <li><span><strong>Pressure Profiling &amp; Flow Control</strong> — Advanced pump modulation via phase-angle triac firing, hardware-synced to 50/60 Hz AC mains. Dynamic target pressure and flow rate (ml/s).</span></li>
+      <li><span><strong>Volumetric Dosing</strong> — Accurate dose measurement via a flow meter.</span></li>
+      <li><span><strong>Live Web Dashboard</strong> — Interactive UI served over Wi-Fi. Live telemetry graphs (pressure, flow), machine controls (brew, flush, steam, descale), and a settings manager.</span></li>
+      <li><span><strong>Custom Brew Profiles</strong> — Create, save, and execute multi-step extraction profiles targeting time, volume, pressure, or flow. Up to 10 profiles persisted in flash.</span></li>
+      <li><span><strong>Telemetry &amp; Command Socket</strong> — Open TCP socket streams high-granularity telemetry and accepts remote commands — perfect for automated testing, companion apps, or custom graphing tools.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ ARCHITECTURE ══════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <h2>Architecture</h2>
+    <p>
+      The RP2040's dual cores are divided by responsibility, keeping hard real-time I/O completely
+      isolated from the networking stack:
+    </p>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <h3>Core 0 — I/O &amp; Control</h3>
+        <p>
+          Hard real-time tasks: PIO state machines for zero-cross detection, triac firing, flow-meter
+          pulse counting, and hardware ADC sampling. Acts as the main state coordinator.
+        </p>
+      </div>
+      <div class="arch-card">
+        <h3>Core 1 — Networking</h3>
+        <p>
+          Dedicated to the CYW43 Wi-Fi driver, the full TCP/IP networking stack, and serving
+          the embedded HTTP web server.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ DISCLAIMER ════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <h2><span class="emoji">⚠️</span>Disclaimer</h2>
+    <div class="disclaimer-box">
+      <strong>This project involves mains voltage (120 V / 230 V AC), high temperatures, pressurized water, and live electrical components.</strong>
+      Improper assembly or use can cause electric shock, fire, scalding, or death.
+      <br><br>
+      All hardware designs, firmware, and documentation are provided <strong>"AS IS"</strong>, without warranty of any kind,
+      express or implied. The author(s) assume no responsibility or liability for any personal injury, property damage,
+      or other losses arising from building, modifying, using, or attempting to replicate this project.
+      <strong>You are solely responsible for your own safety and the safety of your equipment and surroundings.</strong>
+      <br><br>
+      Never operate modified appliances unattended.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    <a href="https://github.com/pchala/oximite">GitHub</a> ·
+    <a href="https://hackaday.io/project/205153-oximite-rust-espresso-control">Hackaday</a> ·
+    <a href="https://ko-fi.com/J5E121FXSB">Ko-fi</a>
+  </p>
+  <p style="margin-top:0.6rem;">oximite is open-source software released under the MIT license.</p>
+</footer>
+
+</body>
+</html>
